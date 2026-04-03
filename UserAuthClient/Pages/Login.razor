@@ -1,0 +1,68 @@
+﻿@page "/login"
+@inject UserAuthClient.Services.AuthService AuthService
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+
+<div style="width:320px;margin:auto;margin-top:120px;padding:25px;
+            border:1px solid #ccc;border-radius:10px;
+            box-shadow:0 0 10px rgba(0,0,0,0.1)">
+
+    <h3 style="text-align:center">Login</h3>
+
+    <input placeholder="Username"
+           @bind="user.Username"
+           style="width:100%;padding:8px;margin-bottom:10px" />
+
+    <input type="password"
+           placeholder="Password"
+           @bind="user.Password"
+           style="width:100%;padding:8px;margin-bottom:15px" />
+
+    <button @onclick="HandleLogin"
+            style="width:100%;padding:8px">
+        Login
+    </button>
+
+    <p style="color:red;text-align:center;margin-top:10px">
+        @message
+    </p>
+
+    <div style="text-align:center;margin-top:10px">
+        <a href="/register">Register</a>
+    </div>
+</div>
+
+
+@code {
+    UserAuthClient.Models.User user = new();
+    string message;
+
+    int loginFailed = 0; 
+
+    async Task HandleLogin()
+    {
+        var token = await AuthService.Login(user);
+
+   
+        if (string.IsNullOrEmpty(token))
+        {
+            loginFailed++;
+            message = $"Login gagal ({loginFailed})";
+
+            if (loginFailed > 3)
+            {
+                Nav.NavigateTo("/lockscreen");
+            }
+
+            return;
+        }
+
+   
+        await JS.InvokeVoidAsync("localStorage.setItem", "token", token);
+        loginFailed = 0;
+        Nav.NavigateTo("/welcome");
+    }
+        
+    
+}

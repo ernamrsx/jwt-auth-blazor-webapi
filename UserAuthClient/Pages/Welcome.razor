@@ -1,0 +1,46 @@
+﻿@page "/welcome"
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<div style="width:340px;margin:auto;margin-top:140px;padding:25px;
+            border:1px solid #ccc;border-radius:10px;
+            box-shadow:0 0 12px rgba(0,0,0,0.1);
+            text-align:center">
+
+    <h3>Welcome 🎉</h3>
+
+    <p style="margin-top:15px">
+        Anda berhasil login menggunakan JWT.
+    </p>
+
+    <button @onclick="Logout"
+            style="margin-top:15px;padding:8px 16px">
+        Logout
+    </button>
+
+</div>
+
+@code {
+    bool checkedToken = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !checkedToken)
+        {
+            checkedToken = true;
+
+            var token = await JS.InvokeAsync<string>("localStorage.getItem", "token");
+
+            if (string.IsNullOrEmpty(token))
+            {
+                Nav.NavigateTo("/login");
+            }
+        }
+    }
+
+    async Task Logout()
+    {
+        await JS.InvokeVoidAsync("localStorage.removeItem", "token");
+        Nav.NavigateTo("/login");
+    }
+}

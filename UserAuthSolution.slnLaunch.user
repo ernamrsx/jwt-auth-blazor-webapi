@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "..\\UserAuthApi\\UserAuthApi\\UserAuthApi.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "..\\UserAuthClient\\UserAuthClient\\UserAuthClient.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]
